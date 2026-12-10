@@ -1,6 +1,6 @@
 import pytest
 
-from todo_app.core import TodoList
+from todo.core import TodoList
 
 
 def test_add_task_returns_id():
