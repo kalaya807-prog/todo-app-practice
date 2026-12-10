@@ -5,29 +5,27 @@ on: [push]
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: Cache venv
-        id: venv-cache
-        uses: actions/cache@v4
-        with:
-          path: .venv
-          key: venv-${{ runner.os }}
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
-        if: steps.venv-cache.outputs.cache-hit != 'true'
         run: |
-          python -m venv .venv
-          .venv/bin/pip install -r requirements.txt
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
       - name: Check installed packages
         run: |
-          .venv/bin/pip freeze > installed.txt
+          pip freeze > installed.txt
           fail=0
           while read -r req || [ -n "$req" ]; do
             [ -z "$req" ] && continue
@@ -41,4 +39,4 @@ jobs:
           exit $fail
 
       - name: Run tests
-        run: .venv/bin/python -m pytest -q
+        run: python -m pytest -q
