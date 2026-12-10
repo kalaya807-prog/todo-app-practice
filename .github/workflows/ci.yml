@@ -25,5 +25,20 @@ jobs:
           python -m venv .venv
           .venv/bin/pip install -r requirements.txt
 
+      - name: Check installed packages
+        run: |
+          .venv/bin/pip freeze > installed.txt
+          fail=0
+          while read -r req || [ -n "$req" ]; do
+            [ -z "$req" ] && continue
+            if grep -qixF "$req" installed.txt; then
+              echo "OK: $req"
+            else
+              echo "::error::Not installed: $req (found: $(grep -i "^${req%%==*}==" installed.txt))"
+              fail=1
+            fi
+          done < requirements.txt
+          exit $fail
+
       - name: Run tests
         run: .venv/bin/python -m pytest -q
